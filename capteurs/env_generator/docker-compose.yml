@@ -1,0 +1,19 @@
+version: '3.8'
+name: env-generator
+services:
+  password-maker:
+    image: eclipse-mosquitto:2
+    container_name: password-maker
+    command: >
+      sh -c "
+      apk add --no-cache openssl &&
+      touch /shared/.env &&
+      MQTT_PASSWORD=$$(openssl rand -base64 32) &&
+      echo 'MQTT_PASSWORD='$$MQTT_PASSWORD > /shared/.env &&
+      mosquitto_passwd -b -c /shared/pwfile temperature-sensor $$MQTT_PASSWORD
+      "
+    volumes:
+      - ./:/shared
+
+volumes:
+  shared_volume:

@@ -1,0 +1,23 @@
+openssl rand -base64 12
+
+mosquitto_pub -t 'hello/topic' -m 'hello MQTT' -u temperature-sensor -P 1pkl1y66h/Z5SrhP
+mosquitto_pub -t 'hello/topic' -m 'hello MQTT' -u temperature-sensor -P '1pkl1y66h/Z5SrhP' -h localhost -p 1883
+
+mosquitto_sub -v -t 'hello/topic' -u temperature-sensor -P 1pkl1y66h/Z5SrhP
+
+
+# Add user and reset passwords
+mosquitto_passwd -c /mosquitto/config/pwfile temperature-sensor
+# Add user
+mosquitto_passwd /mosquitto/config/pwfile another-sensor
+
+# If you make changes to the password file you must trigger the broker to reload the file by sending a SIGHUP message:
+kill -HUP <process id of mosquitto>
+# or use docker compose
+
+
+
+
+# Sources :
+https://github.com/sukesh-ak/setup-mosquitto-with-docker
+https://pimylifeup.com/mosquitto-mqtt-docker/

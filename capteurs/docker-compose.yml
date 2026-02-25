@@ -1,0 +1,73 @@
+version: "5.0"
+name: capteurs
+services:
+
+  mqtt5-broker:
+    image: eclipse-mosquitto:2
+    container_name: mqtt5-broker
+    ports:
+      - "1883:1883" #default mqtt port
+      - "9001:9001" #default mqtt port for websockets
+    volumes:
+      - ./broker/config:/mosquitto/config:rw
+      - ./broker/data:/mosquitto/data:rw
+      - ./broker/log:/mosquitto/log:rw
+    user: "mosquitto"
+    restart: unless-stopped
+    # Impossible to fix in windows
+    # command: >
+    #   sh -c "
+    #   /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf
+    #   "
+    # post_start:
+    #   - command: >
+    #       sh -c "
+    #       chown -R mosquitto:mosquitto /mosquitto/config /mosquitto/data// /mosquitto/log &&
+    #       chmod 0700 /mosquitto/config/pwfile /mosquitto/data//mosquitto.db &&
+    #       chown mosquitto:mosquitto /mosquitto/config/mosquitto.conf &&
+    #       echo 'ch done'
+    #       "
+    #     user: root
+    #     privileged: true
+
+  temperature-sensor:
+    build: 
+      context: ./temperature/
+      dockerfile: ./temperature_v2.dockerfile
+      tags:
+        - "pracan/temperature-sensor:latest"
+    container_name: temperature-sensor
+    depends_on:
+      - mqtt5-broker
+    env_file:
+     - ./mqtt_password.env
+    environment:
+     - MQTT_CLIENT_ID=temperature-sensor
+    command: >
+      sh -c "
+      echo 'Démarrage du capteur' &&
+      python temperature_sensor.py
+      "
+    restart: unless-stopped
+
+  temperature-reader:
+    build: 
+      context: ../app/
+      dockerfile: ./Dockerfile
+      tags:
+        - "pracan/temperature-reader:latest"
+    container_name: temperature-reader
+    depends_on:
+      - mqtt5-broker
+    ports:
+      - "8080:8080" # web app port
+
+# volumes for mapping data,config and log
+volumes:
+  config:
+  data:
+  log:
+
+networks:
+  default:
+    name: mqtt5-network

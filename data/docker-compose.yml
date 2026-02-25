@@ -1,0 +1,16 @@
+version: "3.8"
+name: data-generator
+services:
+
+  sensor-data-maker:
+    build: 
+      context: ./
+      dockerfile: ./interpolation.dockerfile
+    container_name: sensor-data-maker
+    volumes:
+      - ./:/output/:rw
+    restart: unless-stopped
+
+# volumes for mapping data,config and log
+volumes:
+  output:
