@@ -1,7 +1,7 @@
 # MQTT-weather-demo
 Docker-compose based app for MQTT sensor and Spring Boot backend demo
 
-This is a MQTT + Spring boot demo that includes a real data extrapolation program, a fake temperature captor in Python, a MQTT broker and an Spring boot app that display the data. 
+This is a MQTT + Spring boot demo that includes a real data extrapolation program, a fake temperature captor in Python, a MQTT broker and a Spring boot app that displays the data. 
 
 ## Usage
 
@@ -22,3 +22,7 @@ Remember to stop and delete the containers and volumes, manually remove images w
 ### Passwords and Environment values
 
 This program is intended to be used as a demo only and as such provides ready to use passwords, but you can generate your own using env_generator and edit the passwords accordingly.
+
+## License
+
+The license is shamelessly stolen from [https://github.com/mrusme/zeit] and intended to be as legally blurry and annoying as possible
